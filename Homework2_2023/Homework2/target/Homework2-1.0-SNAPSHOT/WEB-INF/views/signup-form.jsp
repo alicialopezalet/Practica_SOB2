@@ -1,89 +1,48 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-	pageEncoding="ISO-8859-1"%>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<!DOCTYPE html>
-<html>
-<head>
-<title>Sign Up</title>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/bootstrap.min.css" />
-<script src="<c:url value="/resources/js/jquery-1.11.1.min.js" />"></script>
-<script src="<c:url value="/resources/js/bootstrap.min.js" />"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<jsp:include page="layout/header.jsp" />
 
-<!-- FontAwesome -->
-    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-          rel="stylesheet"
-          integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN"
-          crossorigin="anonymous"/>
-</head>
-<body>
-	<div class="container">
-		<div class="col-md-offset-2 col-md-7">
-			<h2 class="text-center">Skeleton Structure for Homework 2</h2>
-			<div class="panel panel-info">
-				<div class="panel-heading">
-					<div class="panel-title">Sign Up</div>
-				</div>
-				<div class="panel-body">
-					<form action="${mvc.uri('sign-up')}" class="form-horizontal" method="POST">
-                                                <input type="hidden" name="${mvc.csrf.name}" value="${mvc.csrf.token}"/>
-						<div class="form-group">
-							<label for="firstname" class="col-md-3 control-label">First
-								Name</label>
-							<div class="col-md-9">
-                                                            <input type="text" name="firstName" value="${user.firstName}" class="form-control" />
-							</div>
-						</div>
-						<div class="form-group">
-							<label for="lastname" class="col-md-3 control-label">Last
-								Name</label>
-							<div class="col-md-9">
-                                                            <input type="text" name="lastName" value="${user.lastName}" class="form-control" />
-							</div>
-						</div>
-						<div class="form-group">
-							<label for="email" class="col-md-3 control-label">Email</label>
-							<div class="col-md-9">
-                                                            <input type="text" name="email" value="${user.email}" class="form-control" />
-							</div>
-						</div>
-						<div class="form-group">
-							<!-- Button -->
-							<div class="col-md-offset-3 col-md-9">
-								<input type="submit" value="Submit" />
-							</div>
-						</div>
-					</form>
-                                        <c:if test="${not empty message}">
-                                            <div class="alert alert-danger" role="alert">
-                                                ${message}        
-                                            </div>
-                                        </c:if>
-                                        <c:if test="${attempts.hasExceededMaxAttempts()}">
-                                            <div id="too-many-signup-attempts" class="modal top fade" role="alert" tabindex="-1" data-mdb-backdrop="static" data-mdb-keyboard="true">
-                                                <div class="modal-dialog">
-                                                    <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <h2 class="modal-title" id="too-many-signup-attempts">Please try again later.</h2>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <div class="alert alert-danger" role="alert">
-                                                                   <img class="mb-4" src="<c:url value="/resources/img/Invalid.png" />" alt="" width="134" height="92" />
-                                                                        The maximum number of sign up attempts has been exceeded!
-                                                                </div>
-                                                             </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <script>
-                                                $("#too-many-signup-attempts").modal('show');
-                                            </script>
-                                        </c:if>
-                                        <jsp:include page="/WEB-INF/views/layout/alert.jsp" />
-                                </div>
-			</div>
-		</div>
-	</div>
-        <jsp:include page="/WEB-INF/views/layout/footer.jsp" />
-</body>
-</html>
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-center mb-3">Registre de Nou Usuari</h1>
+
+                <c:if test="${not empty error}">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>${error}
+                    </div>
+                </c:if>
+
+                <form method="post" action="${mvc.uri('sign-up')}">
+                    <input type="hidden" name="${mvc.csrf.name}" value="${mvc.csrf.token}" />
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nom complet</label>
+                        <input type="text" class="form-control" id="name" name="name" value="${name}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nom d'usuari</label>
+                        <input type="text" class="form-control" id="username" name="username" value="${username}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Correu electrònic</label>
+                        <input type="email" class="form-control" id="email" name="email" value="${email}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contrasenya</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Crear compte</button>
+                </form>
+
+                <hr>
+                <p class="text-center small mb-0">
+                    Ja tens compte? <a href="${pageContext.request.contextPath}/Web/login">Inicia sessió</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<jsp:include page="layout/footer.jsp" />

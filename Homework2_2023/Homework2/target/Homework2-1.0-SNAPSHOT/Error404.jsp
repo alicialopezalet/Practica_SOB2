@@ -1,53 +1,43 @@
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" isErrorPage="true" %>
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>404 Error Page</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/bootstrap.min.css" />
-    <script src="<c:url value="/resources/js/jquery-1.11.1.min.js" />"></script>
-    <script src="<c:url value="/resources/js/bootstrap.min.js" />"></script>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Pàgina no trobada | sob_grup_23</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        .card {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            word-wrap: break-word;
-            background-color: #fff;
-            background-clip: border-box;
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            border-radius: .25rem;
-        }
-
-        .card .card-header {
-            background-color: #fff;
-            border-bottom: none;
-        }
+        body { background-color: #f4f6f9; min-height: 100vh; display: flex; flex-direction: column; }
+        main { flex: 1; display: flex; align-items: center; justify-content: center; }
     </style>
-  </head>
-  <body>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark shadow-sm">
     <div class="container">
-        <div class="row text-center">
-            <div class="col-md-12 col-sm-12">
-                <div class="card shadow-lg border-0 rounded-lg mt-5 mx-auto" style="width: 30rem;">
-                    <h3 class="card-header display-1 text-muted text-center">
-                        404
-                    </h3>
-                    <span class="card-subtitle mb-2 text-muted text-center">
-                        Page Could Not Be Found 
-                    </span>
-
-                     <div class="card-body mx-auto">
-                        <a href="<c:url value="/Web/SignUp" />" class="btn btn-sm btn-info text-white"> Back To Home </a>
-                     </div>
-                </div>
-            </div>
-        </div>
+        <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/Web/prompts">
+            <i class="bi bi-cpu-fill text-info me-2"></i>sob_grup_23
+        </a>
     </div>
-  </body>
+</nav>
+
+<main class="container py-5">
+    <div class="text-center" style="max-width: 500px;">
+        <div class="display-1 fw-bold text-primary mb-2">404</div>
+        <h1 class="h3 mb-3">Ups! Aquesta pàgina no existeix</h1>
+        <p class="text-muted mb-4">
+            L'adreça URL que has introduït no correspon a cap recurs disponible al repositori de <strong>sob_grup_23</strong>.
+        </p>
+        <a href="${pageContext.request.contextPath}/Web/prompts" class="btn btn-primary btn-lg">
+            <i class="bi bi-arrow-left me-2"></i>Tornar al catàleg de prompts
+        </a>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-3 mt-auto">
+    <div class="container text-center small text-secondary">
+        <span>sob_grup_23 &mdash; Repositori de Prompts i Tools</span>
+    </div>
+</footer>
+</body>
 </html>

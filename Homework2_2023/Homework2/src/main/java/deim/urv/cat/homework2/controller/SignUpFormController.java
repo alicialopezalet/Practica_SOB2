@@ -1,74 +1,89 @@
 package deim.urv.cat.homework2.controller;
 
-import deim.urv.cat.homework2.model.AlertMessage;
+import deim.urv.cat.homework2.model.CustomerDTO;
 import deim.urv.cat.homework2.model.SignUpAttempts;
-import deim.urv.cat.homework2.service.UserService;
-import deim.urv.cat.homework2.model.User;
-
+import deim.urv.cat.homework2.model.UserSession;
+import deim.urv.cat.homework2.service.RepositoryService;
 import jakarta.inject.Inject;
 import jakarta.mvc.Controller;
 import jakarta.mvc.Models;
 import jakarta.mvc.UriRef;
-import jakarta.mvc.binding.BindingResult;
-import jakarta.mvc.binding.ParamError;
 import jakarta.mvc.security.CsrfProtected;
-import jakarta.validation.Valid;
-import jakarta.ws.rs.BeanParam;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response;
+import java.net.URI;
 
 @Controller
 @Path("SignUp")
-public class SignUpFormController {    
-    // CDI
-    @Inject BindingResult bindingResult;
-    @Inject Logger log;
-    @Inject UserService service;
-    @Inject Models models;
-    @Inject AlertMessage flashMessage;
-    @Inject SignUpAttempts attempts;
-    
+public class SignUpFormController {
+
+    @Inject
+    private RepositoryService repositoryService;
+
+    @Inject
+    private UserSession userSession;
+
+    @Inject
+    private SignUpAttempts attempts;
+
+    @Inject
+    private Models models;
+
+    @Context
+    private HttpServletRequest request;
+
     @GET
     public String showForm() {
-        return "signup-form.jsp"; // Injects CRSF token
-    }    
-    
+        return "signup-form.jsp";
+    }
+
     @POST
     @UriRef("sign-up")
     @CsrfProtected
-    public String signUp(@Valid @BeanParam UserForm userForm) {
-        models.put("user", userForm);
-        if (bindingResult.isFailed()) {
-            AlertMessage alert = AlertMessage.danger("Validation failed!");
-            bindingResult.getAllErrors()
-                    .stream()
-                    .forEach((ParamError t) -> {
-                        alert.addError(t.getParamName(), "", t.getMessage());
-                    });
-            log.log(Level.WARNING, "Data binding for signupFormController failed.");
-            models.put("errors", alert);
-            return "signup-form.jsp";
+    public Response signUp(
+            @FormParam("name") String name,
+            @FormParam("username") String username,
+            @FormParam("email") String email,
+            @FormParam("password") String password) {
+
+        String baseUrl = request.getContextPath() + "/Web";
+        models.put("name", name);
+        models.put("username", username);
+        models.put("email", email);
+
+        if (attempts.hasExceededMaxAttempts()) {
+            models.put("error", "Has superat el nombre màxim d'intents de registre. Torna-ho a provar més tard.");
+            return Response.ok("signup-form.jsp").build();
         }
-        
-        if(attempts.hasExceededMaxAttempts()) {
-            return "signup-form.jsp";
-        }
-       
-        User user = service.findUserByEmail(userForm.getEmail());
-        if (user != null) {
-            // Try again
-            log.log(Level.WARNING, "A user with this e-mail address {0} already exists.", userForm.getEmail());
-            models.put("message", "A user with this e-mail address already exists!");
+
+        if (name == null || name.isBlank() || username == null || username.isBlank()
+                || email == null || email.isBlank() || password == null || password.isBlank()) {
+            models.put("error", "Tots els camps són obligatoris.");
             attempts.increment();
-            return "signup-form.jsp";
+            return Response.ok("signup-form.jsp").build();
         }
-        log.log(Level.INFO, "Redirecting to the success page.");
-        service.addUser(userForm);
-        attempts.reset();
-        return "signup-success.jsp";
-    } 
+
+        int status = repositoryService.registerUser(name, username, email, password);
+        if (status == 201) {
+            attempts.reset();
+            CustomerDTO user = repositoryService.authenticate(username, password);
+            if (user != null) {
+                userSession.login(user, username.trim(), password);
+            }
+            return Response.seeOther(URI.create(baseUrl + "/prompts")).build();
+        } else if (status == 409) {
+            attempts.increment();
+            models.put("error", "Aquest nom d'usuari ja existeix. Tria'n un altre.");
+            return Response.ok("signup-form.jsp").build();
+        } else {
+            attempts.increment();
+            models.put("error", "No s'ha pogut completar el registre. Comprova les dades.");
+            return Response.ok("signup-form.jsp").build();
+        }
+    }
 }
